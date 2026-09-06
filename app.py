@@ -1,13 +1,14 @@
 # ============================================================================================================
-# LIBRARIES
+# region LIBRARIES
 # ============================================================================================================
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+# endregion
 # ============================================================================================================
-# LOAD FUNCTIONS
+# region LOAD FUNCTIONS
 # ============================================================================================================
 
 from data_source import get_fred_rate
@@ -22,8 +23,9 @@ from data_source import get_oil
 from data_source import get_silver
 from data_source import get_natural_gas
 
+# endregion
 # ============================================================================================================
-# STREAMLIT CONFIG
+# region STREAMLIT CONFIG
 # ============================================================================================================
 
 st.set_page_config(
@@ -36,8 +38,9 @@ st.title("📈 Top Down Investment Dashboard")
 st.caption("Macro Indicators")
 st.divider()
 
+# endregion
 # ============================================================================================================
-# HELPER FUNCTION
+# region HELPER FUNCTION
 # ============================================================================================================
 
 def get_trend(change):
@@ -249,9 +252,117 @@ def get_industrial_summary(overall):
             "Price movements are not yet aligned across key metals, "
             "suggesting that industrial demand remains uneven."
         )
-    
+def get_precious_overall(gold_change, silver_change):
+    """
+    Return overall precious metals outlook.
+    """
+
+    score = 0
+
+    if gold_change > 0:
+        score += 1
+    elif gold_change < 0:
+        score -= 1
+
+    if silver_change > 0:
+        score += 1
+    elif silver_change < 0:
+        score -= 1
+
+    if score >= 2:
+        return "🔴 Increasing Safe-Haven Demand"
+
+    elif score <= -2:
+        return "🟢 Decreasing Safe-Haven Demand"
+
+    else:
+        return "🟡 Mixed Safe-Haven Demand"
+
+def get_precious_summary(overall):
+    """
+    Return precious metals summary.
+    """
+
+    if overall == "🔴 Increasing Safe-Haven Demand":
+        return (
+            "Precious metals are gaining strength, suggesting investors "
+            "are increasing their allocation to safe-haven assets. This "
+            "often reflects rising uncertainty and a more cautious market "
+            "environment."
+        )
+
+    elif overall == "🟢 Decreasing Safe-Haven Demand":
+        return (
+            "Precious metals are weakening, indicating reduced demand for "
+            "safe-haven assets. This generally reflects improving investor "
+            "confidence and a stronger appetite for risk."
+        )
+
+    else:
+        return (
+            "Gold and silver are sending mixed signals. Investors appear "
+            "to remain cautious while awaiting stronger market catalysts "
+            "to determine the next direction."
+        )
+
+def get_energy_overall(oil_change, gas_change):
+    """
+    Return overall energy market outlook based on
+    70% Oil and 30% Natural Gas.
+    """
+
+    score = 0
+
+    # Oil (70%)
+    if oil_change > 0:
+        score += 0.7
+    elif oil_change < 0:
+        score -= 0.7
+
+    # Natural Gas (30%)
+    if gas_change > 0:
+        score += 0.3
+    elif gas_change < 0:
+        score -= 0.3
+
+    if score >= 0.5:
+        return "🔴 Rising Inflation Pressure"
+
+    elif score <= -0.5:
+        return "🟢 Easing Inflation Pressure"
+
+    else:
+        return "🟡 Balanced Energy Market"
+
+def get_energy_summary(overall):
+    """
+    Return energy market summary.
+    """
+
+    if overall == "🔴 Rising Inflation Pressure":
+        return (
+            "Energy prices are increasing, led primarily by crude oil. "
+            "Higher energy prices may add inflationary pressure, increase "
+            "business operating costs, and weigh on global economic growth."
+        )
+
+    elif overall == "🟢 Easing Inflation Pressure":
+        return (
+            "Energy prices are easing, helping reduce inflationary pressure "
+            "and lowering input costs for businesses. This environment is "
+            "generally supportive of economic growth and corporate margins."
+        )
+
+    else:
+        return (
+            "Energy markets are sending mixed signals. Oil and natural gas "
+            "are moving in different directions, suggesting a balanced "
+            "inflation outlook from the energy sector."
+        )
+
+# endregion
 # ============================================================================================================
-# LOAD DATA
+# region LOAD DATA
 # ============================================================================================================
 
 fed_rate = get_fred_rate()
@@ -271,8 +382,9 @@ gas_price = get_natural_gas()
 gold_price = get_gold()
 silver_price = get_silver()
 
+# endregion
 # ============================================================================================================
-# CALCULATE METRICS
+# region CALCULATE METRICS
 # ============================================================================================================
 
 # Fed Rate
@@ -311,16 +423,6 @@ current_nickel, prev_nickel, nickel_change = get_latest_metric(nickel_price["Val
 peak_nickel = float(nickel_price["Value"].max())
 nickel_trend = get_trend(nickel_change)
 
-# Oil    
-current_oil, prev_oil, oil_change = get_latest_metric(oil_price)
-peak_oil = float(oil_price.max())
-oil_trend = get_trend(oil_change)
-
-# Gas    
-current_gas, prev_gas, gas_change = get_latest_metric(gas_price)
-peak_gas = float(gas_price.max())
-gas_trend = get_trend(gas_change)
-
 # Gold    
 current_gold, prev_gold, gold_change = get_latest_metric(gold_price)
 peak_gold = float(gold_price.max())
@@ -331,8 +433,19 @@ current_silver, prev_silver, silver_change = get_latest_metric(silver_price)
 peak_silver = float(silver_price.max()) 
 silver_trend = get_trend(silver_change)
 
+# Oil    
+current_oil, prev_oil, oil_change = get_latest_metric(oil_price)
+peak_oil = float(oil_price.max())
+oil_trend = get_trend(oil_change)
+
+# Gas    
+current_gas, prev_gas, gas_change = get_latest_metric(gas_price)
+peak_gas = float(gas_price.max())
+gas_trend = get_trend(gas_change)
+
+# endregion
 # ============================================================================================================
-# GLOBAL MACRO ANALYSIS
+# region GLOBAL MACRO ANALYSIS
 # ============================================================================================================
 
 # OVERVIEW
@@ -505,7 +618,7 @@ else:
             )
 
         fig = create_line_chart(
-                dxy_close,
+                us10y,
                 "US10Y",
                 "US10Y Index"
             )
@@ -518,9 +631,10 @@ else:
         st.caption("Source: Federal Reserve Economic Data (FRED)")
 
 st.divider()
-        
+
+# endregion
 # ============================================================================================================
-# GLOBAL MANUFACTURING ANALYSIS
+# region GLOBAL MANUFACTURING ANALYSIS
 # ============================================================================================================
 
 # OVERVIEW
@@ -710,29 +824,30 @@ else:
 
 st.divider()
 
+# endregion
 # ============================================================================================================
-# INDUSTRIAL METALS ANALYSIS
+# region INDUSTRIAL METALS ANALYSIS
 # ============================================================================================================
 
 # OVERVIEW
 # --------
 
-if "metals_selected" not in st.session_state:
-    st.session_state.metals_selected = "Copper"
+if "industrial_selected" not in st.session_state:
+    st.session_state.industrial_selected = "Copper"
 
-metals_overall = get_industrial_overall(
+industrial_overall = get_industrial_overall(
         copper_change,
         iron_change,
         nickel_change
     )
-metals_summary = get_industrial_summary(
-        metals_overall
+industrial_summary = get_industrial_summary(
+        industrial_overall
     )
 
 st.subheader("🪨 Industrial Metals")
 with st.container(border=True):
     st.markdown("### 🌐 Overall Outlook")
-    st.success(metals_overall)
+    st.success(industrial_overall)
 
     st.markdown("### 📊 Key Indicators")
     col1, col2, col3 = st.columns(3)
@@ -747,7 +862,7 @@ with st.container(border=True):
                             key="copper_button",
                             use_container_width=True
                         ):
-                        st.session_state.metals_selected = "Copper"
+                        st.session_state.industrial_selected = "Copper"
 
     with col2:
         with st.container(border=True):
@@ -760,7 +875,7 @@ with st.container(border=True):
                             key="iron_button",
                             use_container_width=True
                         ):
-                        st.session_state.metals_selected = "Iron"
+                        st.session_state.industrial_selected = "Iron"
 
     with col3:
             with st.container(border=True):
@@ -773,16 +888,16 @@ with st.container(border=True):
                                 key="nickel_button",
                                 use_container_width=True
                             ):
-                            st.session_state.metals_selected = "Nickel"
+                            st.session_state.industrial_selected = "Nickel"
     
     st.markdown("### 📝 Summary")
-    st.info(metals_summary)
+    st.info(industrial_summary)
 
 # DETAIL ANALYSIS INDUSTRIAL METALS
 # ------------------------------------
 
-selected_metals = st.session_state.metals_selected
-if selected_metals == "Copper":
+selected_industrial = st.session_state.industrial_selected
+if selected_industrial == "Copper":
         st.subheader("🟠 Copper")
 
         col1, col2, col3, col4 = st.columns(4)
@@ -820,7 +935,7 @@ if selected_metals == "Copper":
 
         st.caption("Source: Yahoo Finance (yfinance)")
 
-elif selected_metals == "Iron":
+elif selected_industrial == "Iron":
         st.subheader("⚫ Iron Ore")
 
         col1, col2, col3, col4 = st.columns(4)
@@ -845,32 +960,14 @@ elif selected_metals == "Iron":
                 iron_trend
             )
 
-        fig_iron = go.Figure()
-
-        fig_iron.add_trace(
-            go.Scatter(
-                x=iron_price["Date"],
-                y=iron_price["Value"],
-                mode="lines",
-                name="Iron Ore"
+        fig = create_line_chart(
+                iron_price["Value"],
+                "Iron Ore",
+                "Price (USD/dmt)"
             )
-        )
-
-        fig_iron.update_layout(
-            template="plotly_dark",
-            height=500,
-            xaxis_title="Date",
-            yaxis_title="Price (USD/dmt)",
-            margin=dict(
-                l=20,
-                r=20,
-                t=20,
-                b=20
-            )
-        )
-
+        
         st.plotly_chart(
-            fig_iron,
+            fig,
             use_container_width=True
         )
 
@@ -901,32 +998,14 @@ else:
                 nickel_trend
            )
 
-        fig_nickle = go.Figure()
-
-        fig_nickle.add_trace(
-            go.Scatter(
-                x=nickel_price["Date"],
-                y=nickel_price["Value"],
-                mode="lines",
-                name="Nickle"
+        fig = create_line_chart(
+                nickel_price["Value"],
+                "Nickel",
+                "Price (USD/MT)"
             )
-        )
-
-        fig_nickle.update_layout(
-            template="plotly_dark",
-            height=500,
-            xaxis_title="Date",
-            yaxis_title="Price (USD/MT)",
-            margin=dict(
-                l=20,
-                r=20,
-                t=20,
-                b=20
-            )
-        )
-
+        
         st.plotly_chart(
-            fig_nickle,
+            fig,
             use_container_width=True
         )
 
@@ -934,282 +1013,274 @@ else:
 
 st.divider()
 
+# endregion
 # ============================================================================================================
-# Oil
-# ============================================================================================================
-
-st.divider()
-st.subheader("🛢️ Crude Oil")
-
-oil_price = get_oil()
-
-current_oil, previous_oil, oil_change = get_latest_metric(oil_price)
-peak_oil = float(oil_price.max())
-oil_trend = get_trend(oil_change)
-
-col1, col2, col3, col4 = st.columns(4)
-
-with col1:
-    st.metric(
-        "Current Oil",
-        f"{current_oil:.2f}"
-    )
-
-with col2:
-    st.metric(
-        "Peak Oil (5Y)",
-        f"{peak_oil:.2f}"
-    )
-
-with col3:
-    st.metric(
-        "Last Change",
-        f"{oil_change:.2f}"
-    )
-
-with col4:
-    st.metric(
-        "Trend",
-        oil_trend
-    )
-
-fig_oil = go.Figure()
-
-fig_oil.add_trace(
-    go.Scatter(
-        x=oil_price.index,
-        y=oil_price,
-        mode="lines",
-        name="Crude Oil"
-    )
-)
-
-fig_oil.update_layout(
-    template="plotly_dark",
-    height=500,
-    xaxis_title="Date",
-    yaxis_title="Price (USD/bbl)",
-    margin=dict(
-        l=20,
-        r=20,
-        t=20,
-        b=20
-    )
-)
-
-st.plotly_chart(
-    fig_oil,
-    use_container_width=True
-)
-
-st.caption("Source: Yahoo Finance (yfinance)")
-
-# ============================================================================================================
-# Natural Gas
+# region PRECIOUS METALS ANALYSIS
 # ============================================================================================================
 
-st.divider()
-st.subheader("🛢️ Natural Gas")
+# OVERVIEW
+# --------
 
-natural_gas_price = get_natural_gas()
+if "precious_selected" not in st.session_state:
+    st.session_state.precious_selected = "Gold"
 
-current_natural_gas, previous_natural_gas, natural_gas_change = get_latest_metric(natural_gas_price)
-peak_natural_gas = float(natural_gas_price.max())
-natural_gas_trend = get_trend(natural_gas_change)
-
-col1, col2, col3, col4 = st.columns(4)
-
-with col1:
-    st.metric(
-        "Current Natural Gas",
-        f"{current_natural_gas:.2f}"
+precious_overall = get_precious_overall(
+        gold_change,
+        silver_change,
+    )
+precious_summary = get_precious_summary(
+        precious_overall
     )
 
-with col2:
-    st.metric(
-        "Peak Natural Gas (5Y)",
-        f"{peak_natural_gas:.2f}"
-    )
+st.subheader("🥇 Precious Metals")
+with st.container(border=True):
+    st.markdown("### 🌐 Overall Outlook")
+    st.success(precious_overall)
 
-with col3:
-    st.metric(
-        "Last Change",
-        f"{natural_gas_change:.2f}"
-    )
+    st.markdown("### 📊 Key Indicators")
+    col1, col2 = st.columns(2)
+    with col1:
+        with st.container(border=True):
+                st.markdown("#### 🥇 Gold")
+                st.markdown(f"## {current_gold:,.2f} USD/oz")
+                st.markdown(f"**{gold_trend}**")
 
-with col4:
-    st.metric(
-        "Trend",
-        natural_gas_trend
-    )
+                if st.button(
+                            "Analyze",
+                            key="gold_button",
+                            use_container_width=True
+                        ):
+                        st.session_state.precious_selected = "Gold"
 
-fig_natural_gas = go.Figure()
+    with col2:
+        with st.container(border=True):
+                st.markdown("#### 🥈 Silver")
+                st.markdown(f"## {current_silver:,.2f} USD/oz")
+                st.markdown(f"**{silver_trend}**")
 
-fig_natural_gas.add_trace(
-    go.Scatter(
-        x=natural_gas_price.index,
-        y=natural_gas_price,
-        mode="lines",
-        name="Natural Gas"
-    )
-)
+                if st.button(
+                            "Analyze",
+                            key="silver_button",
+                            use_container_width=True
+                        ):
+                        st.session_state.precious_selected = "Silver"
 
-fig_natural_gas.update_layout(
-    template="plotly_dark",
-    height=500,
-    xaxis_title="Date",
-    yaxis_title="Price (USD/MMBtu)",
-    margin=dict(
-        l=20,
-        r=20,
-        t=20,
-        b=20
-    )
-)
+    st.markdown("### 📝 Summary")
+    st.info(precious_summary)
 
-st.plotly_chart(
-    fig_natural_gas,
-    use_container_width=True
-)
+# DETAIL ANALYSIS PRECIOUS METALS
+# ------------------------------------
 
-st.caption("Source: Yahoo Finance (yfinance)")
+selected_precious = st.session_state.precious_selected
+if selected_precious == "Gold":
+        st.subheader("🥇 Gold")
 
+        col1, col2, col3, col4 = st.columns(4)
+        with col1:
+            st.metric(
+                "Current Gold (USD/oz)",
+                f"{current_gold:,.2f}"
+            )
+        with col2:
+            st.metric(
+                "Peak Gold (5Y)-(USD/oz)",
+                f"{peak_gold:,.2f}"
+            )
+        with col3:
+            st.metric(
+                "Last Change (USD/oz)",
+                f"{gold_change:,.2f}"
+            )
+        with col4:
+            st.metric(
+                "Trend",
+                gold_trend
+            )
+
+        fig = create_line_chart(
+                gold_price,
+                "Gold",
+                "Price (USD/oz)"
+            )
+        
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+        st.caption("Source: Yahoo Finance (yfinance)")
+
+else:
+        st.subheader("🥈 Silver")
+
+        col1, col2, col3, col4 = st.columns(4)
+        with col1:
+            st.metric(
+                "Current Silver (USD/oz)",
+                f"{current_silver:,.2f}"
+            )
+        with col2:
+            st.metric(
+                "Peak Silver (5Y)-(USD/oz)",
+                f"{peak_silver:,.2f}"
+            )
+        with col3:
+            st.metric(
+                "Last Change (USD/oz)",
+                f"{silver_change:,.2f}"
+            )
+        with col4:
+            st.metric(
+                "Trend",
+                silver_trend
+            )
+
+        fig = create_line_chart(
+                silver_price,
+                "Silver",
+                "Price (USD/oz)"
+            )
+        
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+        st.caption("Source: Yahoo Finance (yfinance)")
+
+# endregion
 # ============================================================================================================
-# Gold
-# ============================================================================================================
-
-st.divider()
-st.subheader("Gold")
-
-gold_price = get_gold()
-
-current_gold, previous_gold, gold_change = get_latest_metric(gold_price)
-peak_gold = float(gold_price.max())
-gold_trend = get_trend(gold_change)
-
-col1, col2, col3, col4 = st.columns(4)
-
-with col1:
-    st.metric(
-        "Current Gold",
-        f"{current_gold:.2f}"
-    )
-
-with col2:
-    st.metric(
-        "Peak Gold (5Y)",
-        f"{peak_gold:.2f}"
-    )
-
-with col3:
-    st.metric(
-        "Last Change",
-        f"{gold_change:.2f}"
-    )
-
-with col4:
-    st.metric(
-        "Trend",
-        gold_trend
-    )
-
-fig_gold = go.Figure()
-
-fig_gold.add_trace(
-    go.Scatter(
-        x=gold_price.index,
-        y=gold_price,
-        mode="lines",
-        name="Gold"
-    )
-)
-
-fig_gold.update_layout(
-    template="plotly_dark",
-    height=500,
-    xaxis_title="Date",
-    yaxis_title="Price (USD/oz)",
-    margin=dict(
-        l=20,
-        r=20,
-        t=20,
-        b=20
-    )
-)
-
-st.plotly_chart(
-    fig_gold,
-    use_container_width=True
-)
-
-st.caption("Source: Yahoo Finance (yfinance)")
-
-# ============================================================================================================
-# Silver
+# region ENERGY ANALYSIS
 # ============================================================================================================
 
-st.divider()
-st.subheader("Gold")
+# OVERVIEW
+# --------
 
-silver_price = get_silver()
+if "energy_selected" not in st.session_state:
+    st.session_state.energy_selected = "Oil"
 
-current_silver, previous_silver, silver_change = get_latest_metric(silver_price)
-peak_silver = float(silver_price.max())
-silver_trend = get_trend(silver_change)
-
-col1, col2, col3, col4 = st.columns(4)
-
-with col1:
-    st.metric(
-        "Current Silver",
-        f"{current_silver:.2f}"
+energy_overall = get_energy_overall(
+        oil_change,
+        gas_change,
+    )
+energy_summary = get_energy_summary(
+        energy_overall
     )
 
-with col2:
-    st.metric(
-        "Peak Silver (5Y)",
-        f"{peak_silver:.2f}"
-    )
+st.subheader("⚡️ Energy")
+with st.container(border=True):
+    st.markdown("### 🌐 Overall Outlook")
+    st.success(energy_overall)
 
-with col3:
-    st.metric(
-        "Last Change",
-        f"{silver_change:.2f}"
-    )
+    st.markdown("### 📊 Key Indicators")
+    col1, col2 = st.columns(2)
+    with col1:
+        with st.container(border=True):
+                st.markdown("#### 🛢️ WTI Oil")
+                st.markdown(f"## {current_oil:,.2f} USD/bbl")
+                st.markdown(f"**{oil_trend}**")
 
-with col4:
-    st.metric(
-        "Trend",
-        silver_trend
-    )
+                if st.button(
+                            "Analyze",
+                            key="oil_button",
+                            use_container_width=True
+                        ):
+                        st.session_state.energy_selected = "Oil"
 
-fig_silver = go.Figure()
+    with col2:
+        with st.container(border=True):
+                st.markdown("#### 🔥 Natural Gas")
+                st.markdown(f"## {current_gas:,.2f} USD/MMBtu")
+                st.markdown(f"**{gas_trend}**")
 
-fig_silver.add_trace(
-    go.Scatter(
-        x=silver_price.index,
-        y=silver_price,
-        mode="lines",
-        name="Silver"
-    )
-)
+                if st.button(
+                            "Analyze",
+                            key="gas_button",
+                            use_container_width=True
+                        ):
+                        st.session_state.energy_selected = "Gas"
 
-fig_silver.update_layout(
-    template="plotly_dark",
-    height=500,
-    xaxis_title="Date",
-    yaxis_title="Price (USD/oz)",
-    margin=dict(
-        l=20,
-        r=20,
-        t=20,
-        b=20
-    )
-)
+    st.markdown("### 📝 Summary")
+    st.info(energy_summary)
 
-st.plotly_chart(
-    fig_silver,
-    use_container_width=True
-)
+# DETAIL ANALYSIS ENERGY
+# ------------------------------------
 
-st.caption("Source: Yahoo Finance (yfinance)")
+selected_energy = st.session_state.energy_selected
+if selected_energy == "Oil":
+        st.subheader("🛢️ WTI Oil")
+
+        col1, col2, col3, col4 = st.columns(4)
+        with col1:
+            st.metric(
+                "Current Oil (USD/bbl)",
+                f"{current_oil:,.2f}"
+            )
+        with col2:
+            st.metric(
+                "Peak Oil (5Y)-(USD/bbl)",
+                f"{peak_oil:,.2f}"
+            )
+        with col3:
+            st.metric(
+                "Last Change (USD/bbl)",
+                f"{oil_change:,.2f}"
+            )
+        with col4:
+            st.metric(
+                "Trend",
+                oil_trend
+            )
+
+        fig = create_line_chart(
+                oil_price,
+                "WTI Oil",
+                "Price (USD/bbl)"
+            )
+        
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+        st.caption("Source: Yahoo Finance (yfinance)")
+
+else:
+        st.subheader("🔥 Natural Gas")
+
+        col1, col2, col3, col4 = st.columns(4)
+        with col1:
+            st.metric(
+                "Current Natural Gas (USD/MMBtu)",
+                f"{current_gas:,.2f}"
+            )
+        with col2:
+            st.metric(
+                "Peak Natural Gas (5Y)-(USD/MMBtu)",
+                f"{peak_gas:,.2f}"
+            )
+        with col3:
+            st.metric(
+                "Last Change (USD/MMBtu)",
+                f"{gas_change:,.2f}"
+            )
+        with col4:
+            st.metric(
+                "Trend",
+                gas_trend
+            )
+
+        fig = create_line_chart(
+                gas_price,
+                "Natural Gas",
+                "Price (USD/MMBtu)"
+            )
+        
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+        st.caption("Source: Yahoo Finance (yfinance)")
+
+# endregion
