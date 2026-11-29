@@ -18,7 +18,7 @@ fred = Fred(api_key=FRED_API_KEY)
 
 # Local Dataset
 BASE_DIR = Path(__file__).resolve().parent
-macro_dataset = BASE_DIR / "macro_dataset.xlsx"
+macro_dataset = BASE_DIR / "data" / "macro_dataset.xlsx"
 
 def get_fred_rate(start_date="2015-01-01"):
     """
