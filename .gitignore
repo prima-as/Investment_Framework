@@ -1,22 +1,21 @@
 # Python
-# =======
 __pycache__/
 *.py[cod]
 
-# Virtual Environtment
-# =====================
+# Virtual Environment
 venv/
 .venv/
+.env
 .env/
 
 # VS Code
-# ========
 .vscode/
 
 # MacOS
-# ======
 .DS_Store
 
 # Configuration
-# ==============
 config.py
+
+# Streamlit agent skills (environment-specific symlinks)
+.agents/skills/developing-with-streamlit

@@ -22,6 +22,7 @@ from data_source import get_gold
 from data_source import get_oil
 from data_source import get_silver
 from data_source import get_natural_gas
+from data_source import get_bi_rate
 
 # endregion
 # ============================================================================================================
@@ -382,6 +383,7 @@ gas_price = get_natural_gas()
 gold_price = get_gold()
 silver_price = get_silver()
 
+bi_rate = get_bi_rate()
 # endregion
 # ============================================================================================================
 # region CALCULATE METRICS
@@ -442,6 +444,9 @@ oil_trend = get_trend(oil_change)
 current_gas, prev_gas, gas_change = get_latest_metric(gas_price)
 peak_gas = float(gas_price.max())
 gas_trend = get_trend(gas_change)
+
+# BI Rate
+current_bi_rate, prev_bi_rate, bi_rate_change = get_latest_metric(bi_rate)
 
 # endregion
 # ============================================================================================================
@@ -1282,5 +1287,22 @@ else:
         )
 
         st.caption("Source: Yahoo Finance (yfinance)")
+
+# endregion
+# ============================================================================================================
+# region INDONESIA
+# ============================================================================================================
+
+# OVERVIEW
+# --------
+
+if "indonesia_selected" not in st.session_state:
+    st.session_state.indonesia_selected = "BI Rate"
+
+with st.container(border=True):
+    st.subheader("🇮🇩 Indonesia")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.markdown("### BI Rate")
 
 # endregion
